@@ -1,0 +1,50 @@
+
+use anchor_lang::prelude::*;
+
+declare_id!("11111111111111111111111111111111");
+
+#[program]
+pub mod ai_book_studio {
+    use super::*;
+
+    pub fn create_book(
+        ctx: Context<CreateBook>,
+        title: String,
+        category: String,
+        content_hash: String,
+    ) -> Result<()> {
+        let book = &mut ctx.accounts.book;
+
+        book.creator = ctx.accounts.user.key();
+        book.title = title;
+        book.category = category;
+        book.content_hash = content_hash;
+        book.created_at = Clock::get()?.unix_timestamp;
+
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct CreateBook<'info> {
+    #[account(
+        init,
+        payer = user,
+        space = 8 + 32 + 4 + 100 + 4 + 50 + 4 + 100 + 8
+    )]
+    pub book: Account<'info, BookData>,
+
+    #[account(mut)]
+    pub user: Signer<'info>,
+
+    pub system_program: Program<'info, System>,
+}
+
+#[account]
+pub struct BookData {
+    pub creator: Pubkey,
+    pub title: String,
+    pub category: String,
+    pub content_hash: String,
+    pub created_at: i64,
+}
